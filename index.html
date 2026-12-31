@@ -53,7 +53,7 @@
     <section class="board-section" id="mural">
       <div class="section-heading"><div><span class="eyebrow">O QUE ESTÁ ACONTECENDO</span><h2>Mural de conexões</h2><p>Pedidos, ofertas e oportunidades compartilhados pela comunidade.</p></div><button class="button" id="open-post-board">＋ Criar publicação</button></div>
       <div class="toolbar"><div class="filters" role="group" aria-label="Filtrar publicações"><button class="filter active" data-filter="Todos">Todos</button><button class="filter" data-filter="Ajuda">Ajuda</button><button class="filter" data-filter="Oportunidade">Oportunidades</button><button class="filter" data-filter="Aprendizado">Aprendizado</button><button class="filter" data-filter="Serviço">Serviços</button></div><label class="search"><span>⌕</span><input id="search" type="search" placeholder="Buscar no mural..." aria-label="Buscar publicações"></label></div>
-      <div class="board-meta"><span id="post-count">Publicações da comunidade</span><span class="local-label"><i></i> Demonstração local</span></div>
+      <div class="board-meta"><span id="post-count">Publicações da comunidade</span><span class="local-label"><i></i> <span id="board-mode-label">Demonstração local</span></span></div>
       <div class="post-grid" id="post-grid" aria-live="polite"></div>
       <div class="empty-state" id="empty-state" hidden><div>⌕</div><b>Nenhuma publicação encontrada</b><p>Tente outra busca ou seja a primeira pessoa a publicar.</p><button class="button button-ghost" id="empty-create">Criar publicação</button></div>
     </section>
@@ -73,7 +73,7 @@
       </label>
       <label>Título<input id="post-title" maxlength="75" required placeholder="Ex.: Posso ajudar com pequenos reparos"></label>
       <label>Conte um pouco mais<textarea id="post-description" maxlength="500" rows="4" required placeholder="Explique do que precisa ou como pode ajudar..."></textarea></label>
-      <div class="form-row"><label>Sua cidade<input id="post-city" maxlength="50" placeholder="Ex.: Guariba - SP"></label><label>Como entrar em contato<input id="post-contact" maxlength="80" placeholder="Telefone, e-mail ou @"></label></div>
+      <div class="form-row"><label>Sua cidade<input id="post-city" maxlength="50" placeholder="Ex.: Guariba - SP"></label><label id="post-contact-label">Como entrar em contato<input id="post-contact" maxlength="80" placeholder="Telefone, e-mail ou @"></label></div>
       <p class="form-note">Publique apenas informações que você aceita compartilhar publicamente. Não inclua dados sensíveis.</p>
       <div class="dialog-actions"><button type="button" class="button button-ghost" id="cancel-dialog">Cancelar</button><button class="button" type="submit">Publicar no mural</button></div>
     </form>
