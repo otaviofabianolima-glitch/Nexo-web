@@ -19,6 +19,8 @@ jobs:
       # Pages must first be enabled in repository Settings by an administrator.
       - name: Configure Pages
         uses: actions/configure-pages@v5
+        with:
+          enablement: true
       - name: Validate required files
         run: |
           set -eu
