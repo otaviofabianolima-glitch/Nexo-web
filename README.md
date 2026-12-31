@@ -48,6 +48,8 @@ Para ativar a primeira publicação:
 3. Abra **Actions** e acompanhe o workflow **Deploy NEXO to GitHub Pages**.
 4. Quando concluir, o endereço público aparecerá no ambiente **github-pages** do workflow.
 
-## Preparação do backend
+## Conectar o Supabase
 
-O diretório `database/` contém um esquema inicial PostgreSQL/Supabase com políticas RLS. Ele ainda não foi aplicado a um banco real. Consulte `ROADMAP.md` e `SECURITY.md` antes de configurar autenticação ou abrir cadastro público.
+A integração de autenticação, mural compartilhado e envio de denúncias está preparada. Para ativá-la, siga o passo a passo em [`SUPABASE_SETUP.md`](./SUPABASE_SETUP.md). O projeto ainda precisa receber a URL e a chave pública do seu projeto Supabase em `supabase-config.js` e executar `database/schema.sql` no SQL Editor. Sem esses passos, o site permanece em modo de demonstração local.
+
+**Não coloque a chave `service_role` no navegador nem no repositório.** A integração inicial não inclui mensagens privadas nem painel operacional de moderação; não abra a plataforma ao público antes de implementar e testar esses recursos.
