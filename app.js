@@ -26,7 +26,7 @@ $("#year").textContent = new Date().getFullYear();
 function validPost(post) {
   return post && typeof post === "object" && typeof post.id === "string" &&
     typeof post.title === "string" && typeof post.description === "string" &&
-    CATEGORIES.includes(post.type) && typeof post.city === "string" &&
+    CATEGORIES.includes(post.type) && typeof post.city === "string" && typeof (post.country ?? "") === "string" &&
     Number.isFinite(post.createdAt) && post.title.length <= 75 &&
     post.description.length <= 500 && post.city.length <= 50;
 }
@@ -47,7 +47,7 @@ function escapeHTML(value) {
 }
 function dateLabel(timestamp) {
   const date = new Date(timestamp);
-  return Number.isNaN(date.getTime()) ? "Data indisponível" : date.toLocaleDateString("pt-BR",{day:"2-digit",month:"short"});
+  return Number.isNaN(date.getTime()) ? "Date unavailable" : new Intl.DateTimeFormat(navigator.language || "en",{day:"2-digit",month:"short"}).format(date);
 }
 function typeClass(type) {
   return ({Oportunidade:"opportunity",Aprendizado:"learning",Serviço:"service"})[type] || "";
@@ -65,7 +65,7 @@ function render() {
   const query = $("#search").value.trim().toLocaleLowerCase("pt-BR");
   const visible = posts.filter(post =>
     (activeFilter === "Todos" || post.type === activeFilter) &&
-    [post.title,post.description,post.city,post.type].join(" ").toLocaleLowerCase("pt-BR").includes(query)
+    [post.title,post.description,post.city,post.country || "",post.type].join(" ").toLocaleLowerCase("pt-BR").includes(query)
   );
   grid.innerHTML = visible.map(post => {
     const own = currentUser && post.author_id === currentUser.id;
@@ -98,12 +98,12 @@ function setAccountUI() {
 }
 async function loadSharedPosts() {
   const {data,error} = await supabaseClient.from("posts")
-    .select("id,author_id,category,title,body,city,created_at")
+    .select("id,author_id,category,title,body,city,country,created_at")
     .eq("status","published").order("created_at",{ascending:false}).limit(100);
   if (error) { posts=[]; render(); showToast("Não foi possível carregar o mural compartilhado."); return; }
   posts = (data || []).map(p => ({
     id:p.id,author_id:p.author_id,type:p.category,title:p.title,description:p.body,
-    city:p.city || "Local não informado",createdAt:new Date(p.created_at).getTime()
+    city:p.city || "",country:p.country || "",createdAt:new Date(p.created_at).getTime()
   }));
   render();
 }
@@ -257,16 +257,16 @@ grid.addEventListener("click",async event=>{
 form.addEventListener("submit",async event=>{
   event.preventDefault();
   const title=$("#post-title").value.trim(),description=$("#post-description").value.trim();
-  const city=$("#post-city").value.trim()||"Local não informado",type=$("#post-type").value;
+  const city=$("#post-city").value.trim(),country=$("#post-country").value.trim(),type=$("#post-type").value;
   if(title.length<5||description.length<10){showToast("O título precisa ter 5 caracteres e a descrição 10.");return;}
   if(connectedMode){
     if(!currentUser){showToast("Entre na sua conta para publicar no mural compartilhado.");return;}
-    const {error}=await supabaseClient.from("posts").insert({author_id:currentUser.id,category:type,title,body:description,city});
+    const {error}=await supabaseClient.from("posts").insert({author_id:currentUser.id,category:type,title,body:description,city:city||null,country:country||null});
     if(error){showToast("Não foi possível publicar. Confira os campos e tente novamente.");return;}
     await loadSharedPosts();form.reset();closeDialog();showToast("Publicação compartilhada com a comunidade!");return;
   }
   if(posts.length>=MAX_POSTS){showToast("Limite de 100 publicações locais atingido.");return;}
-  const post={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),type,title,description,city,createdAt:Date.now(),author_id:null};
+  const post={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),type,title,description,city,country,createdAt:Date.now(),author_id:null};
   if(!validPost(post)){showToast("Revise os campos e tente novamente.");return;}
   posts.unshift(post);savePosts();render();form.reset();closeDialog();showToast("Publicação salva somente neste dispositivo.");
 });
