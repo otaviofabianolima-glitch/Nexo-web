@@ -93,6 +93,10 @@ drop policy if exists "Users update their own profile" on public.profiles;
 create policy "Users update their own profile" on public.profiles for update to authenticated
 using (auth.uid() = id) with check (auth.uid() = id);
 
+-- Expose only the public display name and account id to signed-in participants.
+revoke select on table public.profiles from anon, authenticated;
+grant select (id, display_name) on table public.profiles to authenticated;
+
 -- Posts are public; only their author or an admin can modify them.
 drop policy if exists "Published posts are publicly readable" on public.posts;
 create policy "Published posts are publicly readable" on public.posts for select
