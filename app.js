@@ -100,7 +100,7 @@ async function loadSharedPosts() {
   const {data,error} = await supabaseClient.from("posts")
     .select("id,author_id,category,title,body,city,created_at")
     .eq("status","published").order("created_at",{ascending:false}).limit(100);
-  if (error) { showToast("Não foi possível carregar o mural compartilhado."); return; }
+  if (error) { posts=[]; render(); showToast("Não foi possível carregar o mural compartilhado."); return; }
   posts = (data || []).map(p => ({
     id:p.id,author_id:p.author_id,type:p.category,title:p.title,description:p.body,
     city:p.city || "Local não informado",createdAt:new Date(p.created_at).getTime()
@@ -141,12 +141,15 @@ async function openConversation(otherId,postId,name,refresh=true) {
   selectedConversation = {otherId,postId,name};
   const {data,error} = await messageQueryFor(otherId,postId);
   if (error) { showToast("Não foi possível abrir a conversa."); return; }
+  const {data:ownBlock}=await supabaseClient.from("blocks").select("blocked_id")
+    .eq("blocker_id",currentUser.id).eq("blocked_id",otherId).maybeSingle();
+  const isBlocked=!!ownBlock;
   $("#conversation").innerHTML = `
-    <div class="conversation-head"><div><b>${escapeHTML(name)}</b><small>Conversa privada do NEXO</small></div><button class="button button-ghost button-small" type="button" id="block-user">Bloquear</button></div>
+    <div class="conversation-head"><div><b>${escapeHTML(name)}</b><small>Conversa privada do NEXO</small></div><button class="button button-ghost button-small" type="button" id="block-user">${isBlocked?"Desbloquear":"Bloquear"}</button></div>
     <div class="message-list" id="message-list">${(data || []).map(m => `<div class="message-bubble ${m.sender_id===currentUser.id ? "mine" : "theirs"}"><p>${escapeHTML(m.body)}</p><small>${new Date(m.created_at).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})}</small></div>`).join("") || '<p class="inbox-empty">Comece a conversa com respeito e cuidado.</p>'}</div>
-    <form class="message-compose" id="message-compose"><label class="sr-only" for="message-body">Sua mensagem</label><textarea id="message-body" maxlength="2000" rows="2" required placeholder="Escreva sua mensagem..."></textarea><button class="button" type="submit">Enviar</button></form>
+    <form class="message-compose" id="message-compose"><label class="sr-only" for="message-body">Sua mensagem</label><textarea id="message-body" maxlength="2000" rows="2" required ${isBlocked?"disabled":""} placeholder="${isBlocked?"Desbloqueie para enviar mensagens":"Escreva sua mensagem..."}"></textarea><button class="button" type="submit" ${isBlocked?"disabled":""}>Enviar</button></form>
     <p class="conversation-note">Não compartilhe senhas, documentos ou dados bancários.</p>`;
-  $("#block-user").addEventListener("click",() => blockUser(otherId,name));
+  $("#block-user").addEventListener("click",() => toggleBlock(otherId,name,isBlocked));
   $("#message-compose").addEventListener("submit",sendMessage);
   const list=$("#message-list"); if(list) list.scrollTop=list.scrollHeight;
   if(refresh) $("#inbox-list").querySelectorAll(".inbox-item").forEach((el,i)=>el.classList.toggle("active",conversations[i]?.otherId===otherId && conversations[i]?.postId===postId));
@@ -165,12 +168,15 @@ async function sendMessage(event) {
   await openConversation(selectedConversation.otherId,selectedConversation.postId,selectedConversation.name);
   await loadInbox();
 }
-async function blockUser(userId,name) {
-  if (!confirm(`Bloquear ${name}? Você não poderá enviar novas mensagens para essa pessoa.`)) return;
-  const {error}=await supabaseClient.from("blocks").insert({blocker_id:currentUser.id,blocked_id:userId});
-  if(error){showToast("Não foi possível bloquear esta pessoa.");return;}
-  $("#conversation").innerHTML='<div class="conversation-empty">Pessoa bloqueada. Novas mensagens entre vocês foram desativadas.</div>';
-  showToast("Pessoa bloqueada.");
+async function toggleBlock(userId,name,isBlocked) {
+  const question=isBlocked?`Desbloquear ${name}?`:`Bloquear ${name}? Novas mensagens entre vocês serão impedidas.`;
+  if(!confirm(question))return;
+  const result=isBlocked
+    ? await supabaseClient.from("blocks").delete().eq("blocker_id",currentUser.id).eq("blocked_id",userId)
+    : await supabaseClient.from("blocks").insert({blocker_id:currentUser.id,blocked_id:userId});
+  if(result.error){showToast(isBlocked?"Não foi possível desbloquear.":"Não foi possível bloquear.");return;}
+  showToast(isBlocked?"Pessoa desbloqueada.":"Pessoa bloqueada.");
+  if(selectedConversation)await openConversation(selectedConversation.otherId,selectedConversation.postId,selectedConversation.name);
 }
 async function reportPost(postId) {
   const reason=prompt("Conte brevemente por que deseja denunciar esta publicação (5 a 500 caracteres):");
