@@ -12,6 +12,7 @@ O NEXO é uma comunidade brasileira para aproximar pessoas por meio de pedidos d
 - Bloqueio de participantes; a política do banco impede novas mensagens entre contas que se bloquearam.
 - Denúncias privadas e painel de moderação para contas com papel administrativo.
 - PWA instalável pelo navegador Android.
+- APK Android de teste com cópia local do site para abertura mesmo antes da publicação web ou sem conexão.
 - Modo demonstração local, claramente identificado, quando o backend não foi configurado.
 
 ## Executar e testar
@@ -28,7 +29,7 @@ Até que a configuração real do Supabase seja preenchida, não há contas reai
 
 O projeto Android fica em `android/`. O workflow **Build NEXO Android APK** gera um APK de depuração para testes e publica um artefato baixável na execução do GitHub Actions. Consulte [ANDROID.md](./ANDROID.md).
 
-O APK é um invólucro Android que abre o site HTTPS do NEXO. A instalação do APK de depuração não equivale a publicação na Play Store; para isso será necessária uma versão release assinada, testes em dispositivos e cumprimento das políticas da loja.
+O APK Android abre o site HTTPS quando disponível e inclui uma cópia local de demonstração como alternativa offline. A instalação do APK de depuração não equivale a publicação na Play Store; para isso será necessária uma versão release assinada, testes em dispositivos e cumprimento das políticas da loja.
 
 ## Segurança e lançamento
 
