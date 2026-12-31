@@ -17,10 +17,13 @@ create table if not exists public.posts (
   title text not null check (char_length(title) between 5 and 75),
   body text not null check (char_length(body) between 10 and 500),
   city text check (city is null or char_length(city) <= 50),
+  country text check (country is null or char_length(country) <= 80),
   status text not null default 'published' check (status in ('published','closed','hidden')),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+alter table public.posts add column if not exists country text check (country is null or char_length(country) <= 80);
 
 create table if not exists public.reports (
   id uuid primary key default gen_random_uuid(),
