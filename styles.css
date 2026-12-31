@@ -9,3 +9,9 @@
 .post-report-row{display:flex;justify-content:flex-end;margin-top:10px;padding-top:8px;border-top:1px solid rgba(18,63,53,.09)}
 .post-report{border:0;background:transparent;color:#8a5148;font:inherit;font-size:.78rem;padding:5px 2px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .post-report:hover,.post-report:focus-visible{color:#63352e}
+
+.auth-panel{max-width:1180px;margin:0 auto 64px;padding:28px;border:1px solid rgba(18,63,53,.13);border-radius:22px;background:#fff;display:grid;grid-template-columns:1fr 1.2fr;gap:24px;align-items:center}
+.auth-panel h2{margin:7px 0;font-size:1.6rem}.auth-panel p{color:#64736e;line-height:1.5}
+.auth-form{display:grid;grid-template-columns:1fr 1fr;gap:12px}.auth-form label{display:grid;gap:6px;font-size:.85rem;color:#38534b}.auth-form input{width:100%;padding:12px;border:1px solid #d7e1dc;border-radius:10px;font:inherit}
+.auth-actions{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}.auth-user{grid-column:1/-1;font-size:.9rem;margin:0}
+@media(max-width:720px){.auth-panel{grid-template-columns:1fr;margin-left:16px;margin-right:16px;padding:20px}.auth-form{grid-template-columns:1fr}}
