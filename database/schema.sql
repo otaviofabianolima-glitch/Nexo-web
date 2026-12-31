@@ -140,9 +140,7 @@ with check (
   auth.uid() = sender_id
   and sender_id <> recipient_id
   and exists (select 1 from public.posts p where p.id = post_id and p.author_id = recipient_id and p.status = 'published')
-  and not exists (select 1 from public.blocks b where
-    (b.blocker_id = sender_id and b.blocked_id = recipient_id) or
-    (b.blocker_id = recipient_id and b.blocked_id = sender_id))
+  and not public.nexo_is_blocked(recipient_id)
 );
 
 -- No public policy can read or modify blocks/messages. No public policy can view reports.
