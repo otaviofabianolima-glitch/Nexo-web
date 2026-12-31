@@ -146,12 +146,12 @@ with check (
   auth.uid() = sender_id
   and sender_id <> recipient_id
   and exists (select 1 from public.posts p where p.id = post_id and p.author_id = recipient_id and p.status = 'published')
- );
+);
 
 -- Check both directions in a trigger. Trigger functions are not exposed as client RPCs.
 create or replace function public.nexo_check_message_block()
 returns trigger language plpgsql security definer set search_path = ''
-as $
+as $$
 begin
   if exists (
     select 1 from public.blocks b
@@ -162,7 +162,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 revoke all on function public.nexo_check_message_block() from public;
 drop trigger if exists nexo_prevent_blocked_message on public.messages;
 create trigger nexo_prevent_blocked_message
