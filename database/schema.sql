@@ -62,6 +62,16 @@ alter table public.reports enable row level security;
 alter table public.blocks enable row level security;
 alter table public.messages enable row level security;
 
+-- Explicit least-privilege grants. RLS policies below remain the row-level authority.
+revoke all on table public.profiles, public.posts, public.reports, public.blocks, public.messages from anon, authenticated;
+grant usage on schema public to anon, authenticated;
+grant select (id, display_name) on table public.profiles to authenticated;
+grant select on table public.posts to anon, authenticated;
+grant insert, update, delete on table public.posts to authenticated;
+grant select, insert, update on table public.reports to authenticated;
+grant select, insert, delete on table public.blocks to authenticated;
+grant select, insert on table public.messages to authenticated;
+
 -- Create a minimal profile when a new auth user signs up.
 create or replace function public.nexo_create_profile()
 returns trigger language plpgsql security definer set search_path = ''
