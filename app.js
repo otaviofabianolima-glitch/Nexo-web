@@ -75,7 +75,7 @@ function render() {
     return `<article class="post-card">
       <div class="post-top"><span class="tag ${typeClass(post.type)}">${escapeHTML(post.type.toUpperCase())}</span><time class="post-date">${dateLabel(post.createdAt)}</time></div>
       <h3>${escapeHTML(post.title)}</h3><p>${escapeHTML(post.description)}</p>
-      <div class="post-bottom"><span>⌖ ${escapeHTML(post.city || "Local não informado")}</span>${messageAction}</div>
+      <div class="post-bottom"><span>⌖ ${escapeHTML([post.city,post.country].filter(Boolean).join(", ") || "Location not specified")}</span>${messageAction}</div>
       <div class="post-report-row"><button class="post-report" type="button" data-report="${escapeHTML(post.id)}" aria-label="Denunciar publicação: ${escapeHTML(post.title)}">Denunciar</button></div>
     </article>`;
   }).join("");
