@@ -4,9 +4,10 @@ import android.app.Activity;
 import android.os.Bundle;
 import android.os.Build;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceError;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
-import android.webkit.WebViewClient;
 import android.webkit.WebChromeClient;
 import android.content.Intent;
 import android.net.Uri;
@@ -15,15 +16,25 @@ import android.widget.FrameLayout;
 import android.widget.ProgressBar;
 import android.graphics.Color;
 
+import androidx.webkit.WebViewAssetLoader;
+import androidx.webkit.WebViewClientCompat;
+
 public class MainActivity extends Activity {
     private static final String HOME = "https://otaviofabianolima-glitch.github.io/Nexo-web/";
+    private static final String LOCAL_HOME = "https://appassets.androidplatform.net/assets/nexo/index.html";
     private WebView webView;
+    private WebViewAssetLoader assetLoader;
+    private boolean usingLocalFallback = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         getWindow().setStatusBarColor(Color.rgb(18, 63, 53));
         getWindow().setNavigationBarColor(Color.rgb(18, 63, 53));
+
+        assetLoader = new WebViewAssetLoader.Builder()
+            .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+            .build();
 
         FrameLayout root = new FrameLayout(this);
         webView = new WebView(this);
@@ -41,16 +52,36 @@ public class MainActivity extends Activity {
         settings.setSupportMultipleWindows(false);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) settings.setSafeBrowsingEnabled(true);
 
-        webView.setWebViewClient(new WebViewClient() {
+        webView.setWebViewClient(new WebViewClientCompat() {
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                return assetLoader.shouldInterceptRequest(request.getUrl());
+            }
+
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
                 String host = uri.getHost();
-                if ("otaviofabianolima-glitch.github.io".equalsIgnoreCase(host)) return false;
+                if ("otaviofabianolima-glitch.github.io".equalsIgnoreCase(host)
+                    || "appassets.androidplatform.net".equalsIgnoreCase(host)) return false;
                 try {
                     startActivity(new Intent(Intent.ACTION_VIEW, uri));
                 } catch (Exception ignored) { }
                 return true;
+            }
+
+            @Override
+            public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+                super.onReceivedError(view, request, error);
+                if (request.isForMainFrame() && !usingLocalFallback) loadLocalFallback();
+            }
+
+            @Override
+            public void onReceivedHttpError(WebView view, WebResourceRequest request, WebResourceResponse response) {
+                super.onReceivedHttpError(view, request, response);
+                if (request.isForMainFrame() && response.getStatusCode() >= 400 && !usingLocalFallback) {
+                    loadLocalFallback();
+                }
             }
         });
         webView.setWebChromeClient(new WebChromeClient() {
@@ -68,8 +99,18 @@ public class MainActivity extends Activity {
         root.addView(progress, bar);
         setContentView(root);
 
-        if (savedInstanceState != null) webView.restoreState(savedInstanceState);
-        else webView.loadUrl(HOME);
+        if (savedInstanceState != null && webView.restoreState(savedInstanceState) != null) {
+            // Keep the restored page.
+        } else {
+            webView.loadUrl(HOME);
+        }
+    }
+
+    private void loadLocalFallback() {
+        if (webView == null) return;
+        usingLocalFallback = true;
+        webView.stopLoading();
+        webView.loadUrl(LOCAL_HOME);
     }
 
     private int dp(int value) {
