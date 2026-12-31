@@ -60,7 +60,7 @@ function typeClass(type){ return ({Oportunidade:"opportunity",Aprendizado:"learn
 function render(){
   const query = document.querySelector("#search").value.trim().toLocaleLowerCase("pt-BR");
   const visible = posts.filter(post => (activeFilter === "Todos" || post.type === activeFilter) && [post.title,post.description,post.city,post.type].join(" ").toLocaleLowerCase("pt-BR").includes(query));
-  grid.innerHTML = visible.map(post => `<article class="post-card"><div class="post-top"><span class="tag ${typeClass(post.type)}">${escapeHTML(post.type.toUpperCase())}</span><time class="post-date">${dateLabel(post.createdAt)}</time></div><h3>${escapeHTML(post.title)}</h3><p>${escapeHTML(post.description)}</p><div class="post-bottom"><span>⌖ ${escapeHTML(post.city || "Local não informado")}</span><button class="post-contact" data-contact="${escapeHTML(post.contact || "")}">Ver contato ↗</button></div><div class="post-report-row"><button class="post-report" type="button" data-report="${escapeHTML(post.id)}" aria-label="Denunciar publicação: ${escapeHTML(post.title)}">Denunciar</button></div></article>`).join("");
+  grid.innerHTML = visible.map(post => `<article class="post-card"><div class="post-top"><span class="tag ${typeClass(post.type)}">${escapeHTML(post.type.toUpperCase())}</span><time class="post-date">${dateLabel(post.createdAt)}</time></div><h3>${escapeHTML(post.title)}</h3><p>${escapeHTML(post.description)}</p><div class="post-bottom"><span>⌖ ${escapeHTML(post.city || "Local não informado")}</span>${connectedMode ? `<button class="post-contact" type="button" disabled aria-disabled="true">Contato indisponível</button>` : `<button class="post-contact" data-contact="${escapeHTML(post.contact || "")}">Ver contato ↗</button>`}</div><div class="post-report-row"><button class="post-report" type="button" data-report="${escapeHTML(post.id)}" aria-label="Denunciar publicação: ${escapeHTML(post.title)}">Denunciar</button></div></article>`).join("");
   document.querySelector("#post-count").textContent = `${visible.length} ${visible.length === 1 ? "publicação encontrada" : "publicações encontradas"}`;
   document.querySelector("#empty-state").hidden = visible.length !== 0;
   grid.hidden = visible.length === 0;
@@ -72,6 +72,10 @@ function showToast(message){
 function openDialog(){ dialog.showModal(); }
 function closeDialog(){ dialog.close(); }
 function setAccountUI(){
+  const localLabel=document.querySelector("#board-mode-label");
+  if(localLabel) localLabel.textContent=connectedMode ? "Mural compartilhado" : "Demonstração local";
+  const contactLabel=document.querySelector("#post-contact-label");
+  if(contactLabel) contactLabel.hidden=connectedMode;
   document.querySelector("#logout-button").hidden = !currentUser;
   document.querySelector("#auth-submit").hidden = !!currentUser;
   document.querySelector("#signup-button").hidden = !!currentUser;
@@ -94,6 +98,7 @@ async function initializeBackend(){
   try{
     supabaseClient=window.supabase.createClient(cfg.url,cfg.anonKey);
     connectedMode=true;
+    setAccountUI();render();
     connectionStatus.textContent="Conectando ao banco seguro do NEXO…";
     const {data:{session},error}=await supabaseClient.auth.getSession();
     if(error) throw error;
@@ -107,6 +112,7 @@ async function initializeBackend(){
     });
   }catch(error){
     connectedMode=false;
+    setAccountUI();render();
     connectionStatus.textContent="Não foi possível conectar. Confira URL, chave e configuração do Supabase.";
     console.error("NEXO backend:",error);
     setAccountUI();
