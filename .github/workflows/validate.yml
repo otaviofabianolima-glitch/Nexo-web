@@ -1,0 +1,42 @@
+name: Validate NEXO
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check JavaScript syntax
+        run: |
+          node --check app.js
+          node --check sw.js
+          node --check supabase-config.js
+      - name: Check manifest and required UI hooks
+        run: |
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const manifest = JSON.parse(fs.readFileSync('manifest.json', 'utf8'));
+          if (!manifest.name || !manifest.start_url || !manifest.icons?.length) throw new Error('Invalid PWA manifest');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const ids = ['post-grid','post-dialog','post-form','toast','connection-status','auth-form','signup-name-wrap','auth-email','auth-password','auth-user','logout-button','auth-submit','signup-button','board-mode-label','post-count','empty-state','open-post-top','open-post-hero','open-post-board','empty-create','close-dialog','cancel-dialog','search','mensagens','inbox-list','conversation','moderation','moderation-list','refresh-inbox','refresh-reports','post-title','post-description','post-city','post-type','year'];
+          for (const id of ids) if (!html.includes('id="'+id+'"')) throw new Error('Missing HTML id: '+id);
+          const sql = fs.readFileSync('database/schema.sql','utf8');
+          for (const table of ['profiles','posts','reports','blocks','messages']) {
+            if (!sql.includes('alter table public.'+table+' enable row level security')) throw new Error('RLS missing for '+table);
+          }
+          console.log('NEXO static checks passed.');
+          NODE
+      - name: Check Android project files
+        run: |
+          test -s android/settings.gradle
+          test -s android/app/build.gradle
+          test -s android/app/src/main/AndroidManifest.xml
+          test -s android/app/src/main/java/app/nexo/conexoes/MainActivity.java
