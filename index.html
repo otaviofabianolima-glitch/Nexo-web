@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123f35">
+  <meta name="description" content="NEXO — Conexões que ajudam. Compartilhe pedidos, ofertas e oportunidades na sua comunidade.">
+  <title>NEXO — Conexões que ajudam</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="NEXO início"><span class="brand-mark">N</span><span>NEXO<small>CONEXÕES QUE AJUDAM</small></span></a>
+    <nav aria-label="Navegação principal"><a href="#mural">Mural</a><a href="#como-funciona">Como funciona</a></nav>
+    <button class="button button-small" id="open-post-top">＋ Publicar</button>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow">GENTE AJUDANDO GENTE</span>
+        <h1>Uma conexão pode<br><em>mudar o dia</em> de alguém.</h1>
+        <p>Encontre ajuda, ofereça o que sabe fazer e descubra oportunidades perto de você. Aqui, toda boa conexão começa com uma atitude.</p>
+        <div class="hero-actions"><a class="button" href="#mural">Explorar o mural <span>→</span></a><button class="button button-ghost" id="open-post-hero">Quero ajudar ou pedir ajuda</button></div>
+        <div class="trust-line"><span class="avatars">● ● ●</span> Uma comunidade construída por pessoas.</div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="node node-main">N</div><div class="node node-a">♡</div><div class="node node-b">↗</div><div class="node node-c">✳</div>
+        <div class="art-note"><b>Conexões reais.</b><br><span>Possibilidades novas.</span></div>
+      </div>
+    </section>
+
+    <section class="quick-stats" aria-label="Categorias do NEXO">
+      <div><span class="stat-icon">♡</span><b>Ajuda mútua</b><small>Peça ou ofereça apoio</small></div>
+      <div><span class="stat-icon">✦</span><b>Oportunidades</b><small>Trabalho e serviços</small></div>
+      <div><span class="stat-icon">⌘</span><b>Aprendizado</b><small>Compartilhe conhecimento</small></div>
+      <div><span class="stat-icon">◎</span><b>Comunidade</b><small>Fortaleça sua região</small></div>
+    </section>
+
+    <section class="board-section" id="mural">
+      <div class="section-heading"><div><span class="eyebrow">O QUE ESTÁ ACONTECENDO</span><h2>Mural de conexões</h2><p>Pedidos, ofertas e oportunidades compartilhados pela comunidade.</p></div><button class="button" id="open-post-board">＋ Criar publicação</button></div>
+      <div class="toolbar"><div class="filters" role="group" aria-label="Filtrar publicações"><button class="filter active" data-filter="Todos">Todos</button><button class="filter" data-filter="Ajuda">Ajuda</button><button class="filter" data-filter="Oportunidade">Oportunidades</button><button class="filter" data-filter="Aprendizado">Aprendizado</button><button class="filter" data-filter="Serviço">Serviços</button></div><label class="search"><span>⌕</span><input id="search" type="search" placeholder="Buscar no mural..." aria-label="Buscar publicações"></label></div>
+      <div class="board-meta"><span id="post-count">Publicações da comunidade</span><span class="local-label"><i></i> Demonstração local</span></div>
+      <div class="post-grid" id="post-grid" aria-live="polite"></div>
+      <div class="empty-state" id="empty-state" hidden><div>⌕</div><b>Nenhuma publicação encontrada</b><p>Tente outra busca ou seja a primeira pessoa a publicar.</p><button class="button button-ghost" id="empty-create">Criar publicação</button></div>
+    </section>
+
+    <section class="how-section" id="como-funciona"><div class="how-intro"><span class="eyebrow">SIMPLES ASSIM</span><h2>Pequenas atitudes.<br><em>Grandes conexões.</em></h2><p>O NEXO aproxima quem precisa de algo de quem pode contribuir.</p></div><div class="steps"><article><span>01</span><h3>Encontre</h3><p>Explore pedidos, ofertas e oportunidades no mural.</p></article><article><span>02</span><h3>Conecte</h3><p>Leia os detalhes e entre em contato com responsabilidade.</p></article><article><span>03</span><h3>Transforme</h3><p>Uma conversa pode virar ajuda, aprendizado ou trabalho.</p></article></div></section>
+
+    <section class="safety"><div class="safety-icon">✳</div><div><b>Confiança começa com cuidado.</b><p>Não publique senhas, documentos, dados bancários ou informações íntimas. Confirme a identidade das pessoas e combine encontros em locais públicos.</p></div></section>
+  </main>
+
+  <footer><a class="brand footer-brand" href="#"><span class="brand-mark">N</span><span>NEXO<small>CONEXÕES QUE AJUDAM</small></span></a><span>Feito para aproximar pessoas. <span id="year"></span></span><a href="mailto:contato@nexo.app">Fale com a equipe</a></footer>
+
+  <dialog id="post-dialog">
+    <form id="post-form" method="dialog">
+      <div class="dialog-head"><div><span class="eyebrow">FAÇA PARTE DA REDE</span><h2>Nova publicação</h2></div><button type="button" class="close" id="close-dialog" aria-label="Fechar">×</button></div>
+      <label>O que você quer compartilhar?
+        <select id="post-type" required><option value="Ajuda">Pedido ou oferta de ajuda</option><option value="Oportunidade">Oportunidade de trabalho</option><option value="Aprendizado">Aprendizado ou conhecimento</option><option value="Serviço">Serviço</option></select>
+      </label>
+      <label>Título<input id="post-title" maxlength="75" required placeholder="Ex.: Posso ajudar com pequenos reparos"></label>
+      <label>Conte um pouco mais<textarea id="post-description" maxlength="500" rows="4" required placeholder="Explique do que precisa ou como pode ajudar..."></textarea></label>
+      <div class="form-row"><label>Sua cidade<input id="post-city" maxlength="50" placeholder="Ex.: Guariba - SP"></label><label>Como entrar em contato<input id="post-contact" maxlength="80" placeholder="Telefone, e-mail ou @"></label></div>
+      <p class="form-note">Publique apenas informações que você aceita compartilhar publicamente. Não inclua dados sensíveis.</p>
+      <div class="dialog-actions"><button type="button" class="button button-ghost" id="cancel-dialog">Cancelar</button><button class="button" type="submit">Publicar no mural</button></div>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="./app.js" defer></script>
+</body>
+</html>
