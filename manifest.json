@@ -1,0 +1,14 @@
+{
+  "name": "NEXO — Conexões que ajudam",
+  "short_name": "NEXO",
+  "description": "Uma comunidade para compartilhar ajuda e oportunidades.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f8f5",
+  "theme_color": "#123f35",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
