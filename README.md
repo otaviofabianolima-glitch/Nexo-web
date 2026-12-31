@@ -9,7 +9,8 @@ Esta versão é uma aplicação web responsiva com estrutura de PWA:
 - Mural de publicações com filtros por categoria e busca.
 - Formulário para criar pedidos e ofertas.
 - Categorias: Ajuda, Oportunidade, Aprendizado e Serviço.
-- Armazenamento local no navegador (localStorage).
+- Armazenamento local no navegador (localStorage), limitado a este dispositivo.
+- Botão de sinalização de conteúdo inadequado; nesta demonstração, os relatos ficam apenas no dispositivo e não chegam à equipe.
 - Layout adaptado para celular e computador.
 - Manifesto de instalação e cache básico para uso offline.
 - Orientações de segurança para os participantes.
