@@ -17,7 +17,7 @@ import android.widget.ProgressBar;
 import android.graphics.Color;
 
 import androidx.webkit.WebViewAssetLoader;
-import androidx.webkit.WebViewClientCompat;
+import android.webkit.WebViewClient;
 
 public class MainActivity extends Activity {
     private static final String HOME = "https://otaviofabianolima-glitch.github.io/Nexo-web/";
@@ -52,7 +52,7 @@ public class MainActivity extends Activity {
         settings.setSupportMultipleWindows(false);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) settings.setSafeBrowsingEnabled(true);
 
-        webView.setWebViewClient(new WebViewClientCompat() {
+        webView.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 return assetLoader.shouldInterceptRequest(request.getUrl());
