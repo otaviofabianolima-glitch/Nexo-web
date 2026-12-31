@@ -35,3 +35,18 @@ As publicações ficam salvas somente no dispositivo e navegador em que foram cr
 ## Identidade
 
 **NEXO — Conexões que ajudam.** Uma comunidade construída por pessoas.
+
+
+## Publicação automática
+
+O workflow `.github/workflows/deploy.yml` valida os arquivos e publica o site no GitHub Pages a cada envio para `main`.
+
+Para ativar a primeira publicação:
+1. Abra **Settings → Pages** neste repositório.
+2. Em **Build and deployment**, selecione **GitHub Actions** como fonte.
+3. Abra **Actions** e acompanhe o workflow **Deploy NEXO to GitHub Pages**.
+4. Quando concluir, o endereço público aparecerá no ambiente **github-pages** do workflow.
+
+## Preparação do backend
+
+O diretório `database/` contém um esquema inicial PostgreSQL/Supabase com políticas RLS. Ele ainda não foi aplicado a um banco real. Consulte `ROADMAP.md` e `SECURITY.md` antes de configurar autenticação ou abrir cadastro público.
