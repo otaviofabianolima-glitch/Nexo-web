@@ -167,7 +167,7 @@ async function sendMessage(event) {
 }
 async function blockUser(userId,name) {
   if (!confirm(`Bloquear ${name}? Você não poderá enviar novas mensagens para essa pessoa.`)) return;
-  const {error}=await supabaseClient.from("blocks").upsert({blocker_id:currentUser.id,blocked_id:userId},{onConflict:"blocker_id,blocked_id"});
+  const {error}=await supabaseClient.from("blocks").insert({blocker_id:currentUser.id,blocked_id:userId});
   if(error){showToast("Não foi possível bloquear esta pessoa.");return;}
   $("#conversation").innerHTML='<div class="conversation-empty">Pessoa bloqueada. Novas mensagens entre vocês foram desativadas.</div>';
   showToast("Pessoa bloqueada.");
