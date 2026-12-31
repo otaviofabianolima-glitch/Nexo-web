@@ -16,10 +16,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      # Pages must first be enabled in repository Settings by an administrator.
       - name: Configure Pages
         uses: actions/configure-pages@v5
-        with:
-          # Pages must first be enabled in repository Settings by an administrator.
       - name: Validate required files
         run: |
           set -eu
