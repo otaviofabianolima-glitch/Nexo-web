@@ -8,10 +8,15 @@ const demoPosts = [
 ];
 let activeFilter = "Todos";
 let posts = loadPosts();
+let supabaseClient = null;
+let currentUser = null;
+let connectedMode = false;
 const grid = document.querySelector("#post-grid");
 const dialog = document.querySelector("#post-dialog");
 const form = document.querySelector("#post-form");
 const toast = document.querySelector("#toast");
+const connectionStatus = document.querySelector("#connection-status");
+const authForm = document.querySelector("#auth-form");
 document.querySelector("#year").textContent = new Date().getFullYear();
 
 function validPost(post){
@@ -37,7 +42,7 @@ function savePosts(){
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(posts.slice(0,MAX_POSTS))); }
   catch { showToast("Não foi possível salvar neste navegador."); }
 }
-function saveReport(report){
+function saveLocalReport(report){
   try {
     const previous = JSON.parse(localStorage.getItem(REPORTS_KEY) || "[]");
     const reports = Array.isArray(previous) ? previous.slice(-99) : [];
@@ -62,10 +67,51 @@ function render(){
 }
 function showToast(message){
   toast.textContent = message; toast.classList.add("show");
-  clearTimeout(showToast.timer); showToast.timer = setTimeout(()=>toast.classList.remove("show"),2800);
+  clearTimeout(showToast.timer); showToast.timer = setTimeout(()=>toast.classList.remove("show"),3200);
 }
 function openDialog(){ dialog.showModal(); }
 function closeDialog(){ dialog.close(); }
+function setAccountUI(){
+  document.querySelector("#logout-button").hidden = !currentUser;
+  document.querySelector("#auth-submit").hidden = !!currentUser;
+  document.querySelector("#signup-button").hidden = !!currentUser;
+  document.querySelector("#auth-email").disabled = !!currentUser;
+  document.querySelector("#auth-password").disabled = !!currentUser;
+  document.querySelector("#auth-user").textContent = currentUser ? `Conectado: ${currentUser.email}` : "Você ainda não entrou.";
+}
+async function loadSharedPosts(){
+  const {data,error}=await supabaseClient.from("posts").select("id,category,title,body,city,created_at").eq("status","published").order("created_at",{ascending:false}).limit(100);
+  if(error){showToast("Não foi possível carregar o mural compartilhado.");return;}
+  posts=(data||[]).map(p=>({id:p.id,type:p.category,title:p.title,description:p.body,city:p.city||"Local não informado",contact:"Contato privado ainda não está disponível",createdAt:new Date(p.created_at).getTime()}));
+  render();
+}
+async function initializeBackend(){
+  const cfg=window.NEXO_SUPABASE_CONFIG;
+  if(!cfg || !cfg.url || !cfg.anonKey || !window.supabase?.createClient){
+    connectionStatus.textContent="Modo demonstração local — configure Supabase para compartilhar publicações.";
+    setAccountUI();render();return;
+  }
+  try{
+    supabaseClient=window.supabase.createClient(cfg.url,cfg.anonKey);
+    connectedMode=true;
+    connectionStatus.textContent="Conectando ao banco seguro do NEXO…";
+    const {data:{session},error}=await supabaseClient.auth.getSession();
+    if(error) throw error;
+    currentUser=session?.user||null;
+    setAccountUI();
+    connectionStatus.textContent="Banco conectado. Publicações e denúncias usam o servidor compartilhado.";
+    await loadSharedPosts();
+    supabaseClient.auth.onAuthStateChange((_event,session)=>{
+      currentUser=session?.user||null;setAccountUI();
+      setTimeout(()=>loadSharedPosts(),0);
+    });
+  }catch(error){
+    connectedMode=false;
+    connectionStatus.textContent="Não foi possível conectar. Confira URL, chave e configuração do Supabase.";
+    console.error("NEXO backend:",error);
+    setAccountUI();
+  }
+}
 ["#open-post-top","#open-post-hero","#open-post-board","#empty-create"].forEach(id=>document.querySelector(id).addEventListener("click",openDialog));
 document.querySelector("#close-dialog").addEventListener("click",closeDialog);
 document.querySelector("#cancel-dialog").addEventListener("click",closeDialog);
@@ -76,47 +122,79 @@ document.querySelectorAll(".filter").forEach(button=>button.addEventListener("cl
   render();
 }));
 document.querySelector("#search").addEventListener("input",render);
-grid.addEventListener("click",event=>{
+grid.addEventListener("click",async event=>{
   const reportButton=event.target.closest("[data-report]");
   if(reportButton){
     const postId=reportButton.dataset.report;
     const reason=prompt("Conte brevemente por que deseja sinalizar esta publicação (mínimo 5 caracteres):");
-    if(reason===null) return;
+    if(reason===null)return;
     const cleanReason=reason.trim();
-    if(cleanReason.length<5 || cleanReason.length>500){showToast("A justificativa deve ter entre 5 e 500 caracteres.");return;}
-    const ok=saveReport({postId,reason:cleanReason,createdAt:Date.now()});
-    showToast(ok ? "Sinalização salva somente neste dispositivo. Ela ainda não foi enviada à equipe." : "Não foi possível salvar a sinalização.");
+    if(cleanReason.length<5||cleanReason.length>500){showToast("A justificativa deve ter entre 5 e 500 caracteres.");return;}
+    if(connectedMode){
+      if(!currentUser){showToast("Entre na sua conta para enviar uma denúncia.");return;}
+      const {error}=await supabaseClient.from("reports").insert({reporter_id:currentUser.id,post_id:postId,reason:cleanReason});
+      showToast(error?"Não foi possível enviar. Tente novamente.":"Denúncia enviada para análise da equipe.");
+    }else{
+      const ok=saveLocalReport({postId,reason:cleanReason,createdAt:Date.now()});
+      showToast(ok?"Sinalização salva somente neste dispositivo. Não foi enviada à equipe.":"Não foi possível salvar a sinalização.");
+    }
     return;
   }
   const button=event.target.closest("[data-contact]");
-  if(!button) return;
+  if(!button)return;
   const contact=button.dataset.contact;
-  if(!contact || contact==="Entre em contato pelo mural" || contact==="Mensagem pelo mural" || contact==="Contato a combinar"){
-    showToast("Este mural é uma demonstração. O contato direto será ativado na próxima etapa."); return;
+  if(connectedMode){showToast("O contato privado ainda não está disponível nesta versão.");return;}
+  if(!contact||contact==="Entre em contato pelo mural"||contact==="Mensagem pelo mural"||contact==="Contato a combinar"){
+    showToast("Este mural é uma demonstração. O contato direto será ativado na próxima etapa.");return;
   }
   if(confirm("O contato foi informado publicamente por quem publicou. Deseja copiá-lo?")){
     if(!navigator.clipboard?.writeText){showToast("A cópia não está disponível neste navegador.");return;}
     navigator.clipboard.writeText(contact).then(()=>showToast("Contato copiado.")).catch(()=>showToast("Não foi possível copiar o contato."));
   }
 });
-form.addEventListener("submit",event=>{
+form.addEventListener("submit",async event=>{
   event.preventDefault();
   const title=document.querySelector("#post-title").value.trim();
   const description=document.querySelector("#post-description").value.trim();
-  const city=document.querySelector("#post-city").value.trim() || "Local não informado";
+  const city=document.querySelector("#post-city").value.trim()||"Local não informado";
+  const type=document.querySelector("#post-type").value;
   const contact=document.querySelector("#post-contact").value.trim();
-  if(!title || !description){showToast("Preencha o título e a descrição.");return;}
-  if(posts.length>=MAX_POSTS){showToast("Limite de 100 publicações locais atingido. Esta versão é uma demonstração.");return;}
-  const post={
-    id:crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
-    type:document.querySelector("#post-type").value,
-    title,description,city,contact,createdAt:Date.now()
-  };
+  if(!title||!description){showToast("Preencha o título e a descrição.");return;}
+  if(connectedMode){
+    if(!currentUser){showToast("Entre na sua conta para publicar no mural compartilhado.");return;}
+    const {error}=await supabaseClient.from("posts").insert({author_id:currentUser.id,category:type,title,body:description,city});
+    if(error){showToast("Não foi possível publicar. Confira os campos e tente novamente.");return;}
+    await loadSharedPosts();form.reset();closeDialog();showToast("Publicação compartilhada com a comunidade!");
+    return;
+  }
+  if(posts.length>=MAX_POSTS){showToast("Limite de 100 publicações locais atingido.");return;}
+  const post={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),type,title,description,city,contact,createdAt:Date.now()};
   if(!validPost(post)){showToast("Revise os campos e tente novamente.");return;}
-  posts.unshift(post);
-  savePosts(); render(); form.reset(); closeDialog(); showToast("Publicação adicionada neste dispositivo!");
+  posts.unshift(post);savePosts();render();form.reset();closeDialog();showToast("Publicação adicionada neste dispositivo!");
 });
-if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+authForm.addEventListener("submit",async event=>{
+  event.preventDefault();
+  if(!connectedMode||!supabaseClient){showToast("Configure o Supabase antes de entrar.");return;}
+  const email=document.querySelector("#auth-email").value.trim();
+  const password=document.querySelector("#auth-password").value;
+  const {error}=await supabaseClient.auth.signInWithPassword({email,password});
+  showToast(error?"Não foi possível entrar. Confira e-mail e senha.":"Login realizado.");
+});
+document.querySelector("#signup-button").addEventListener("click",async()=>{
+  if(!connectedMode||!supabaseClient){showToast("Configure o Supabase antes de criar uma conta.");return;}
+  const email=document.querySelector("#auth-email").value.trim();
+  const password=document.querySelector("#auth-password").value;
+  if(!email||password.length<8){showToast("Informe um e-mail válido e senha com pelo menos 8 caracteres.");return;}
+  const {data,error}=await supabaseClient.auth.signUp({email,password});
+  if(error){showToast("Não foi possível criar a conta. Confira os dados.");return;}
+  showToast(data.session?"Conta criada e conectada.":"Conta criada. Confira seu e-mail para confirmar o cadastro.");
+});
+document.querySelector("#logout-button").addEventListener("click",async()=>{
+  if(!supabaseClient)return;
+  const {error}=await supabaseClient.auth.signOut();
+  showToast(error?"Não foi possível sair.":"Você saiu da sua conta.");
+});
+if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
   window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 }
-render();
+setAccountUI();render();initializeBackend();
