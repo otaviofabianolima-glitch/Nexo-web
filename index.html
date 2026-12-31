@@ -4,7 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#123f35">
-  <meta name="description" content="NEXO — Conexões que ajudam. Compartilhe pedidos, ofertas e oportunidades na sua comunidade.">
+  <meta name="description" content="NEXO — Conexões que ajudam. Uma rede para compartilhar ajuda, serviços e oportunidades entre comunidades do mundo todo.">
+  <meta name="robots" content="index,follow">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="NEXO">
+  <meta property="og:title" content="NEXO — Conexões que ajudam">
+  <meta property="og:description" content="Encontre ajuda, ofereça serviços e descubra oportunidades. Conexões sem fronteiras.">
+  <meta name="application-name" content="NEXO">
   <title>NEXO — Conexões que ajudam</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
@@ -82,7 +88,7 @@
       </label>
       <label>Título<input id="post-title" maxlength="75" required placeholder="Ex.: Posso ajudar com pequenos reparos"></label>
       <label>Conte um pouco mais<textarea id="post-description" maxlength="500" rows="4" required placeholder="Explique do que precisa ou como pode ajudar..."></textarea></label>
-      <label>Sua cidade<input id="post-city" maxlength="50" placeholder="Ex.: Guariba - SP"></label>
+      <div class="form-row"><label>Sua cidade ou região<input id="post-city" maxlength="50" placeholder="Ex.: São Paulo"></label><label>País<input id="post-country" maxlength="80" placeholder="Ex.: Brasil"></label></div>
       <p class="form-note">Seu contato pessoal não será publicado. Pessoas interessadas poderão enviar uma mensagem privada pelo NEXO. Não inclua documentos, senhas ou dados bancários.</p>
       <div class="dialog-actions"><button type="button" class="button button-ghost" id="cancel-dialog">Cancelar</button><button class="button" type="submit">Publicar no mural</button></div>
     </form>
