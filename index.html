@@ -40,6 +40,16 @@
       <div><span class="stat-icon">◎</span><b>Comunidade</b><small>Fortaleça sua região</small></div>
     </section>
 
+    <section class="auth-panel" id="account">
+      <div><span class="eyebrow">SUA CONTA NEXO</span><h2>Entre para participar</h2><p id="connection-status" role="status">Modo demonstração local — configure o Supabase para compartilhar publicações.</p></div>
+      <form id="auth-form" class="auth-form">
+        <label>E-mail<input id="auth-email" type="email" autocomplete="email" required placeholder="voce@email.com"></label>
+        <label>Senha<input id="auth-password" type="password" autocomplete="current-password" minlength="8" required placeholder="Mínimo de 8 caracteres"></label>
+        <div class="auth-actions"><button class="button" type="submit" id="auth-submit">Entrar</button><button class="button button-ghost" type="button" id="signup-button">Criar conta</button><button class="button button-ghost" type="button" id="logout-button" hidden>Sair</button></div>
+      </form>
+      <p class="auth-user" id="auth-user" aria-live="polite"></p>
+    </section>
+
     <section class="board-section" id="mural">
       <div class="section-heading"><div><span class="eyebrow">O QUE ESTÁ ACONTECENDO</span><h2>Mural de conexões</h2><p>Pedidos, ofertas e oportunidades compartilhados pela comunidade.</p></div><button class="button" id="open-post-board">＋ Criar publicação</button></div>
       <div class="toolbar"><div class="filters" role="group" aria-label="Filtrar publicações"><button class="filter active" data-filter="Todos">Todos</button><button class="filter" data-filter="Ajuda">Ajuda</button><button class="filter" data-filter="Oportunidade">Oportunidades</button><button class="filter" data-filter="Aprendizado">Aprendizado</button><button class="filter" data-filter="Serviço">Serviços</button></div><label class="search"><span>⌕</span><input id="search" type="search" placeholder="Buscar no mural..." aria-label="Buscar publicações"></label></div>
@@ -69,6 +79,6 @@
     </form>
   </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="./app.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>\n  <script src="./supabase-config.js" defer></script>\n  <script src="./app.js" defer></script>
 </body>
 </html>
