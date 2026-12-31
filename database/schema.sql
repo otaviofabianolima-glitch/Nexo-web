@@ -81,7 +81,8 @@ begin
   on conflict (id) do nothing;
   return new;
 end;
-$$;
+$;
+revoke all on function public.nexo_create_profile() from public;
 
 drop trigger if exists nexo_auth_user_profile on auth.users;
 create trigger nexo_auth_user_profile
