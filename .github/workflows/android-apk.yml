@@ -4,6 +4,12 @@ on:
     branches: [main]
     paths:
       - 'android/**'
+      - 'index.html'
+      - 'styles.css'
+      - 'app.js'
+      - 'supabase-config.js'
+      - 'manifest.json'
+      - 'icon.svg'
       - '.github/workflows/android-apk.yml'
   workflow_dispatch:
 permissions:
