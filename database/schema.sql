@@ -70,11 +70,13 @@ begin
   insert into public.profiles(id, display_name)
   values (
     new.id,
-    coalesce(
-      nullif(left(trim(new.raw_user_meta_data ->> 'display_name'), 60), ''),
-      nullif(left(split_part(coalesce(new.email, 'membro'), '@', 1), 60), ''),
-      'Membro NEXO'
-    )
+    case
+      when char_length(trim(coalesce(new.raw_user_meta_data ->> 'display_name', ''))) between 2 and 60
+        then left(trim(new.raw_user_meta_data ->> 'display_name'), 60)
+      when char_length(split_part(coalesce(new.email, ''), '@', 1)) between 2 and 60
+        then left(split_part(new.email, '@', 1), 60)
+      else 'Membro NEXO'
+    end
   )
   on conflict (id) do nothing;
   return new;
